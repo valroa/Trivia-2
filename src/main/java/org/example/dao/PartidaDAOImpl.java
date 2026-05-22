@@ -15,11 +15,12 @@ public class PartidaDAOImpl implements PartidaDAO {
     }
 
     @Override
-    public void crear(Partida partida) {
+    public int crear(Partida partida) {
 
-        String sql = "INSERT INTO PARTIDA(id_jugador,id_categoria,dificultad,puntaje_total,aciertos,total_preguntas) VALUES (?,?,?,?,?,?)";
+        // fecha_partida la genera la BD automaticamente con CURRENT_TIMESTAMP
+        String sql = "INSERT INTO PARTIDA(id_jugador, id_categoria, dificultad, puntaje_total, aciertos, total_preguntas) VALUES (?,?,?,?,?,?)";
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setInt(1, partida.getId_jugador());
             stmt.setInt(2, partida.getId_categoria());
@@ -30,9 +31,16 @@ public class PartidaDAOImpl implements PartidaDAO {
 
             stmt.executeUpdate();
 
+            ResultSet keys = stmt.getGeneratedKeys();
+            if (keys.next()) {
+                return keys.getInt(1);
+            }
+
         } catch (SQLException e) {
             e.printStackTrace();
         }
+
+        return -1;
     }
 
     @Override
@@ -48,7 +56,7 @@ public class PartidaDAOImpl implements PartidaDAO {
 
             if (rs.next()) {
 
-                return new Partida(
+                Partida p = new Partida(
                         rs.getInt("id_partida"),
                         rs.getInt("id_jugador"),
                         rs.getInt("id_categoria"),
@@ -57,6 +65,8 @@ public class PartidaDAOImpl implements PartidaDAO {
                         rs.getInt("aciertos"),
                         rs.getInt("total_preguntas")
                 );
+                p.setFecha_partida(rs.getString("fecha_partida"));
+                return p;
             }
 
         } catch (SQLException e) {
@@ -91,13 +101,17 @@ public class PartidaDAOImpl implements PartidaDAO {
     @Override
     public void eliminar(int id) {
 
-        String sql = "DELETE FROM PARTIDA WHERE id_partida=?";
+        String sqlRespuestas = "DELETE FROM RESPUESTA WHERE id_partida=?";
+        String sqlPartida = "DELETE FROM PARTIDA WHERE id_partida=?";
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        try {
+            PreparedStatement stmt1 = connection.prepareStatement(sqlRespuestas);
+            stmt1.setInt(1, id);
+            stmt1.executeUpdate();
 
-            stmt.setInt(1, id);
-
-            stmt.executeUpdate();
+            PreparedStatement stmt2 = connection.prepareStatement(sqlPartida);
+            stmt2.setInt(1, id);
+            stmt2.executeUpdate();
 
         } catch (SQLException e) {
             e.printStackTrace();
@@ -116,7 +130,7 @@ public class PartidaDAOImpl implements PartidaDAO {
 
             while (rs.next()) {
 
-                lista.add(new Partida(
+                Partida p = new Partida(
                         rs.getInt("id_partida"),
                         rs.getInt("id_jugador"),
                         rs.getInt("id_categoria"),
@@ -124,7 +138,9 @@ public class PartidaDAOImpl implements PartidaDAO {
                         rs.getInt("puntaje_total"),
                         rs.getInt("aciertos"),
                         rs.getInt("total_preguntas")
-                ));
+                );
+                p.setFecha_partida(rs.getString("fecha_partida"));
+                lista.add(p);
             }
 
         } catch (SQLException e) {

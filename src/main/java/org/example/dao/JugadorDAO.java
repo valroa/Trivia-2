@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface JugadorDAO {
 
-    void crear(Jugador jugador);
+    int crear(Jugador jugador);
 
     Jugador leer(int id);
 

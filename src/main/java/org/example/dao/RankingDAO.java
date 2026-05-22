@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface RankingDAO {
 
-    void crear(Ranking ranking);
+    int crear(Ranking ranking);
 
     Ranking leer(int id);
 

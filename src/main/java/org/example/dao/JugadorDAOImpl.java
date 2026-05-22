@@ -15,11 +15,11 @@ public class JugadorDAOImpl implements JugadorDAO {
     }
 
     @Override
-    public void crear(Jugador jugador) {
+    public int crear(Jugador jugador) {
 
-        String sql = "INSERT INTO JUGADOR(nombre,email,puntaje_total) VALUES (?,?,?)";
+        String sql = "INSERT INTO JUGADOR(nombre, email, puntaje_total) VALUES (?,?,?)";
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setString(1, jugador.getNombre());
             stmt.setString(2, jugador.getEmail());
@@ -27,9 +27,16 @@ public class JugadorDAOImpl implements JugadorDAO {
 
             stmt.executeUpdate();
 
+            ResultSet keys = stmt.getGeneratedKeys();
+            if (keys.next()) {
+                return keys.getInt(1); // retorna el id_jugador generado
+            }
+
         } catch (SQLException e) {
             e.printStackTrace();
         }
+
+        return -1; // si falla
     }
 
     @Override
@@ -82,13 +89,27 @@ public class JugadorDAOImpl implements JugadorDAO {
     @Override
     public void eliminar(int id) {
 
-        String sql = "DELETE FROM JUGADOR WHERE id_jugador=?";
+        String sqlRespuestas = "DELETE FROM RESPUESTA WHERE id_partida IN (SELECT id_partida FROM PARTIDA WHERE id_jugador=?)";
+        String sqlPartidas = "DELETE FROM PARTIDA WHERE id_jugador=?";
+        String sqlRanking = "DELETE FROM RANKING WHERE id_jugador=?";
+        String sqlJugador = "DELETE FROM JUGADOR WHERE id_jugador=?";
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        try {
+            PreparedStatement stmt1 = connection.prepareStatement(sqlRespuestas);
+            stmt1.setInt(1, id);
+            stmt1.executeUpdate();
 
-            stmt.setInt(1, id);
+            PreparedStatement stmt2 = connection.prepareStatement(sqlPartidas);
+            stmt2.setInt(1, id);
+            stmt2.executeUpdate();
 
-            stmt.executeUpdate();
+            PreparedStatement stmt3 = connection.prepareStatement(sqlRanking);
+            stmt3.setInt(1, id);
+            stmt3.executeUpdate();
+
+            PreparedStatement stmt4 = connection.prepareStatement(sqlJugador);
+            stmt4.setInt(1, id);
+            stmt4.executeUpdate();
 
         } catch (SQLException e) {
             e.printStackTrace();

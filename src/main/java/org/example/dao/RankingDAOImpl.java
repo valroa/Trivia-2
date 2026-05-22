@@ -15,11 +15,11 @@ public class RankingDAOImpl implements RankingDAO {
     }
 
     @Override
-    public void crear(Ranking ranking) {
+    public int crear(Ranking ranking) {
 
-        String sql = "INSERT INTO RANKING(id_jugador,puntaje,posicion) VALUES (?,?,?)";
+        String sql = "INSERT INTO RANKING(id_jugador, puntaje, posicion) VALUES (?,?,?)";
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setInt(1, ranking.getId_jugador());
             stmt.setInt(2, ranking.getPuntaje());
@@ -27,9 +27,16 @@ public class RankingDAOImpl implements RankingDAO {
 
             stmt.executeUpdate();
 
+            ResultSet keys = stmt.getGeneratedKeys();
+            if (keys.next()) {
+                return keys.getInt(1);
+            }
+
         } catch (SQLException e) {
             e.printStackTrace();
         }
+
+        return -1;
     }
 
     @Override

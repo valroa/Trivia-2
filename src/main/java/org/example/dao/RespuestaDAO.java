@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface RespuestaDAO {
 
-    void crear(Respuesta respuesta);
+    int crear(Respuesta respuesta);
 
     Respuesta leer(int id);
 

@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface CategoriaDAO {
 
-    void crear(Categoria categoria);
+    int crear(Categoria categoria);
 
     Categoria leer(int id);
 

@@ -15,11 +15,11 @@ public class PreguntaDAOImpl implements PreguntaDAO {
     }
 
     @Override
-    public void crear(Pregunta pregunta) {
+    public int crear(Pregunta pregunta) {
 
-        String sql = "INSERT INTO PREGUNTA(id_categoria,texto_pregunta,opcion_a,opcion_b,opcion_c,opcion_d,respuesta_correcta,dificultad) VALUES (?,?,?,?,?,?,?,?)";
+        String sql = "INSERT INTO PREGUNTA(id_categoria, texto_pregunta, opcion_a, opcion_b, opcion_c, opcion_d, respuesta_correcta, dificultad) VALUES (?,?,?,?,?,?,?,?)";
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setInt(1, pregunta.getId_categoria());
             stmt.setString(2, pregunta.getTexto_pregunta());
@@ -32,9 +32,16 @@ public class PreguntaDAOImpl implements PreguntaDAO {
 
             stmt.executeUpdate();
 
+            ResultSet keys = stmt.getGeneratedKeys();
+            if (keys.next()) {
+                return keys.getInt(1); // retorna el id_pregunta generado
+            }
+
         } catch (SQLException e) {
             e.printStackTrace();
         }
+
+        return -1;
     }
 
     @Override
@@ -119,6 +126,41 @@ public class PreguntaDAOImpl implements PreguntaDAO {
 
         try (Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+
+                lista.add(new Pregunta(
+                        rs.getInt("id_pregunta"),
+                        rs.getInt("id_categoria"),
+                        rs.getString("texto_pregunta"),
+                        rs.getString("opcion_a"),
+                        rs.getString("opcion_b"),
+                        rs.getString("opcion_c"),
+                        rs.getString("opcion_d"),
+                        rs.getString("respuesta_correcta"),
+                        rs.getString("dificultad")
+                ));
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return lista;
+    }
+    @Override
+    public List<Pregunta> listarPorCategoriaYDificultad(int idCategoria, String dificultad) {
+
+        List<Pregunta> lista = new ArrayList<>();
+
+        String sql = "SELECT * FROM PREGUNTA WHERE id_categoria=? AND dificultad=? ORDER BY RAND()";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+
+            stmt.setInt(1, idCategoria);
+            stmt.setString(2, dificultad);
+
+            ResultSet rs = stmt.executeQuery();
 
             while (rs.next()) {
 

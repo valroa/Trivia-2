@@ -15,11 +15,11 @@ public class RespuestaDAOImpl implements RespuestaDAO {
     }
 
     @Override
-    public void crear(Respuesta respuesta) {
+    public int crear(Respuesta respuesta) {
 
-        String sql = "INSERT INTO RESPUESTA(id_partida,id_pregunta,respuesta_jugador,es_correcta,tiempo_respuesta) VALUES (?,?,?,?,?)";
+        String sql = "INSERT INTO RESPUESTA(id_partida, id_pregunta, respuesta_jugador, es_correcta, tiempo_respuesta) VALUES (?,?,?,?,?)";
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setInt(1, respuesta.getId_partida());
             stmt.setInt(2, respuesta.getId_pregunta());
@@ -29,9 +29,16 @@ public class RespuestaDAOImpl implements RespuestaDAO {
 
             stmt.executeUpdate();
 
+            ResultSet keys = stmt.getGeneratedKeys();
+            if (keys.next()) {
+                return keys.getInt(1);
+            }
+
         } catch (SQLException e) {
             e.printStackTrace();
         }
+
+        return -1;
     }
 
     @Override

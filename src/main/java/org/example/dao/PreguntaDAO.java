@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface PreguntaDAO {
 
-    void crear(Pregunta pregunta);
+    int crear(Pregunta pregunta);
 
     Pregunta leer(int id);
 
@@ -15,4 +15,7 @@ public interface PreguntaDAO {
     void eliminar(int id);
 
     List<Pregunta> listar();
+
+    List<Pregunta> listarPorCategoriaYDificultad(int idCategoria, String dificultad);
+
 }

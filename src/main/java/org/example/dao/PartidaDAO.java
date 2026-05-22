@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface PartidaDAO {
 
-    void crear(Partida partida);
+    int crear(Partida partida);
 
     Partida leer(int id);
 
